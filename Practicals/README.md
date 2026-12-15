@@ -1,0 +1,73 @@
+# Image Processing Practicals
+
+Complete set of **11 Image Processing practicals** (Python, OpenCV, NumPy, Matplotlib, scikit-image, PyWavelets)
+for the Image Processing subject at **L. D. College of Engineering**.
+Every practical is a self-contained notebook that runs on **Google Colab** or **Jupyter** without any editing.
+
+[![Python](https://img.shields.io/badge/python-3.9%2B-blue)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](../LICENSE)
+
+## Practicals
+
+| # | Topic | Folder | Run |
+|---|-------|--------|-----|
+| 1 | Sampling and quantization | [`Practical_01_Sampling_Quantization`](Practical_01_Sampling_Quantization) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ajay230520/Image-Processing/blob/main/Practicals/Practical_01_Sampling_Quantization/practical_01.ipynb) |
+| 2 | Brightness, threshold, negative, log and power-law | [`Practical_02_Image_Enhancement`](Practical_02_Image_Enhancement) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ajay230520/Image-Processing/blob/main/Practicals/Practical_02_Image_Enhancement/practical_02.ipynb) |
+| 3 | Histogram equalization, specification, CLAHE | [`Practical_03_Histogram_Processing`](Practical_03_Histogram_Processing) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ajay230520/Image-Processing/blob/main/Practicals/Practical_03_Histogram_Processing/practical_03.ipynb) |
+| 4 | Smoothing, sharpening and order-statistics filters | [`Practical_04_Spatial_Filters`](Practical_04_Spatial_Filters) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ajay230520/Image-Processing/blob/main/Practicals/Practical_04_Spatial_Filters/practical_04.ipynb) |
+| 5 | Ideal / Butterworth / Gaussian low-pass and high-pass | [`Practical_05_Frequency_Domain_Filters`](Practical_05_Frequency_Domain_Filters) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ajay230520/Image-Processing/blob/main/Practicals/Practical_05_Frequency_Domain_Filters/practical_05.ipynb) |
+| 6 | Arithmetic, geometric, harmonic, contra-harmonic mean filters | [`Practical_06_Noise_Removal_Mean_Filters`](Practical_06_Noise_Removal_Mean_Filters) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ajay230520/Image-Processing/blob/main/Practicals/Practical_06_Noise_Removal_Mean_Filters/practical_06.ipynb) |
+| 7 | Translation, scaling, rotation, shrinking, zooming | [`Practical_07_Geometric_Transformations`](Practical_07_Geometric_Transformations) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ajay230520/Image-Processing/blob/main/Practicals/Practical_07_Geometric_Transformations/practical_07.ipynb) |
+| 8 | 2-D DWT, multi-level decomposition, compression | [`Practical_08_Wavelet_Transform`](Practical_08_Wavelet_Transform) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ajay230520/Image-Processing/blob/main/Practicals/Practical_08_Wavelet_Transform/practical_08.ipynb) |
+| 9 | 8x8 block DCT compression with quantization | [`Practical_09_DCT_Compression`](Practical_09_DCT_Compression) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ajay230520/Image-Processing/blob/main/Practicals/Practical_09_DCT_Compression/practical_09.ipynb) |
+| 10 | Erosion, dilation, opening, closing, boundary extraction | [`Practical_10_Morphological_Operations`](Practical_10_Morphological_Operations) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ajay230520/Image-Processing/blob/main/Practicals/Practical_10_Morphological_Operations/practical_10.ipynb) |
+| 11 | Thresholding, edge-based and colour (RGB/HSV) segmentation | [`Practical_11_Image_Segmentation`](Practical_11_Image_Segmentation) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ajay230520/Image-Processing/blob/main/Practicals/Practical_11_Image_Segmentation/practical_11.ipynb) |
+
+All 11 in one notebook: [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ajay230520/Image-Processing/blob/main/Practicals/IP_All_Practicals_Combined.ipynb)
+
+## Repository structure
+
+```
+Practicals/
+├── README.md
+├── requirements.txt
+├── IP_All_Practicals_Combined.ipynb
+├── images/                      shared sample images
+└── Practical_XX_<Topic>/
+    ├── practical_XX.ipynb       notebook (aim, code, output, conclusion)
+    ├── practical_XX.py          same code as a plain script
+    └── outputs/                 saved figures (fig_01.png, ...)
+```
+
+## How to run
+
+**Google Colab (no installation):** click an *Open in Colab* button above and choose *Runtime -> Run all*.
+The first cell is a set-up cell: it finds `images/` or, when opened straight from GitHub, creates the sample images
+automatically (nothing to download or upload).
+
+**Locally (Jupyter / VS Code):**
+```bash
+git clone https://github.com/Ajay230520/Image-Processing.git
+cd Image-Processing/Practicals
+pip install -r requirements.txt
+jupyter notebook
+```
+Open any `practical_XX.ipynb` and run all cells, or run a script: `python Practicals/Practical_01_Sampling_Quantization/practical_01.py`.
+
+## Sample images
+
+| File | Used in | Description |
+|------|---------|-------------|
+| `images/ipimage.jpg` | 1, 2, 4-9 | Grayscale "cameraman" test image |
+| `images/ipimage2.jpeg` | 3 | Low-contrast photo for histogram processing |
+| `images/horse_binary.png` | 10 | Binary silhouette for morphology |
+| `images/colour_shapes.png` | 11 | Red/green/blue/yellow shapes for colour segmentation |
+
+To use your own picture, replace `images/ipimage.jpg` (keep the file name).
+
+## Notes
+* Figures shown by each notebook are also saved to an `outputs/` folder.
+* Practical 8 needs `PyWavelets` (installed automatically if missing).
+
+## License
+Released under the [MIT License](../LICENSE).

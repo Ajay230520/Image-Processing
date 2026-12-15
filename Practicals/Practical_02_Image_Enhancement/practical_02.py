@@ -94,7 +94,7 @@ def power_law(img, gamma, c=1.0):
     """s = c * 255 * (r/255)^gamma"""
     return to_u8(c * 255 * (img / 255.0) ** gamma)
 
-imgpath = image_path("cats.webp")
+imgpath = image_path("cat_face.webp")
 img = cv2.imread(imgpath, cv2.IMREAD_GRAYSCALE)
 results = [
     (img, "Original"),

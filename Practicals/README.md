@@ -65,12 +65,22 @@ Open any `practical_XX.ipynb` and run all cells, or run a script: `python Practi
 
 | File | Used in | Description |
 |------|---------|-------------|
-| `images/ipimage.jpg` | 1, 2, 4-9 | Grayscale "cameraman" test image |
-| `images/ipimage2.jpeg` | 3 | Low-contrast photo for histogram processing |
-| `images/horse_binary.png` | 10 | Binary silhouette for morphology |
-| `images/colour_shapes.png` | 11 | Red/green/blue/yellow shapes for colour segmentation |
+| `images/spider.webp` | 1, 9, 11 | Spider-Man image |
+| `images/cat_face.webp` | 2, 4 | Cat face |
+| `images/corgi.webp` | 3 | Corgi image |
+| `images/math_cat.webp` | 3, 10 | Math cat |
+| `images/soldier.webp` | 5 | Soldier image |
+| `images/hacker_dog.webp` | 6 | Hacker dog |
+| `images/man_glasses.webp` | 7 | Man with glasses |
+| `images/gamer_cat.webp` | 8 | Gamer cat |
+| `images/cat_coder.webp` | - | Cat coder |
+| `images/boy_chips.webp` | - | Boy with chips |
+| `images/man_board.webp` | - | Man at a board |
+| `images/dino.webp` | - | Dinosaur |
+| `images/hacker_frog.webp` | - | Hacker frog |
+| `images/pixel_boy.webp` | - | Pixel boy |
 
-To use your own picture, replace `images/ipimage.jpg` (keep the file name).
+To use your own picture, replace the referenced file in `Practicals/images/` with the same short filename.
 
 ## Notes
 * Figures shown by each notebook are also saved to an `outputs/` folder.

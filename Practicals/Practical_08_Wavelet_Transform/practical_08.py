@@ -71,7 +71,7 @@ def normalise(a):
     a = np.abs(a)
     return np.uint8(255 * a / (a.max() + 1e-9))
 
-imgpath = image_path("cat.webp")
+imgpath = image_path("gamer_cat.webp")
 img = cv2.imread(imgpath, cv2.IMREAD_GRAYSCALE).astype(np.float64)
 WAVELET = "haar"
 

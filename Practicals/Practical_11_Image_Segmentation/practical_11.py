@@ -65,7 +65,7 @@ import sys
 import cv2
 import numpy as np
 import matplotlib.pyplot as plt
-imgpath = image_path("spiderman.webp")
+imgpath = image_path("spider.webp")
 def make_sample():
     """Synthetic BGR image with coloured shapes on a light, noisy background."""
     rng = np.random.default_rng(0)

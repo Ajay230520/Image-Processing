@@ -106,7 +106,7 @@ def dct_compress(img, quality):
     ratio = (H * W) / max(nonzero, 1)
     return rec, ratio
 
-imgpath = image_path("spiderman.webp")
+imgpath = image_path("spider.webp")
 img = cv2.imread(imgpath, cv2.IMREAD_GRAYSCALE)
 h, w = img.shape
 img = img[:h - h % 8, :w - w % 8]

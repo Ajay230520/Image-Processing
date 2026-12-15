@@ -110,7 +110,7 @@ def zoom(img, factor, interp=cv2.INTER_LINEAR):
     crop = img[y0:y0 + ch, x0:x0 + cw]
     return cv2.resize(crop, (w, h), interpolation=interp)
 
-imgpath = image_path("campaklal.webp")
+imgpath = image_path("man_glasses.webp")
 img = cv2.imread(imgpath, cv2.IMREAD_GRAYSCALE)
 h, w = img.shape
 

@@ -89,7 +89,7 @@ def specify(img, target_pdf):
     lut = np.searchsorted(tgt_cdf, src_cdf).clip(0, 255).astype(np.uint8)
     return lut[img]
 
-imgpath = image_path("dog.webp")
+imgpath = image_path("corgi.webp")
 imgpath2 = image_path("math_cat.webp")
 original = cv2.imread(imgpath, cv2.IMREAD_GRAYSCALE)
 secondone = cv2.imread(imgpath2, cv2.IMREAD_GRAYSCALE)

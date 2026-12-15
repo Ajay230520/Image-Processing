@@ -88,7 +88,7 @@ def quantize(img, bits):
     q = np.floor(img / step)
     return np.uint8(q * (255 / (levels - 1)))
 
-imgpath = image_path("spiderman.webp")
+imgpath = image_path("spider.webp")
 img = cv2.imread(imgpath, cv2.IMREAD_GRAYSCALE)
 h, w = img.shape
 print(f"Original image: {w}x{h}, dtype={img.dtype}, gray levels=256\n")

@@ -1,12 +1,10 @@
-# Practical 6 - Aim:
-# Write a program to clean noise using arithmetic mean, geometric mean, harmonic and contra-harmonic mean filters.
 
-# ===================== SET-UP  (run this cell first) =====================
+
 import os, sys, glob, subprocess
 
 try:
     import pywt
-except ImportError:                      # PyWavelets is only needed for Practical 8
+except ImportError:
     subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "PyWavelets"])
     import pywt
 
@@ -15,27 +13,27 @@ import cv2
 import matplotlib.pyplot as plt
 from skimage import data
 
-try:                                     # keep notebook size small (plain PNG instead of retina PNG)
+try:
     from matplotlib_inline.backend_inline import set_matplotlib_formats
     set_matplotlib_formats("png")
 except Exception:
     pass
-plt.rcParams["figure.dpi"] = 80          # sharp enough on screen, keeps files small
+plt.rcParams["figure.dpi"] = 80
 plt.rcParams["savefig.dpi"] = 80
 
 def make_images(d):
     """Create all sample images used by the practicals (offline, no download needed)."""
     os.makedirs(d, exist_ok=True)
     jpg = [cv2.IMWRITE_JPEG_QUALITY, 95]
-    cv2.imwrite(os.path.join(d, "ipimage.jpg"), data.camera(), jpg)              # general gray image
+    cv2.imwrite(os.path.join(d, "ipimage.jpg"), data.camera(), jpg)
     gray = cv2.cvtColor(data.chelsea(), cv2.COLOR_RGB2GRAY).astype(np.float64)
-    low = np.uint8(100 + 0.25 * gray)                                             # low-contrast image (range ~100-164)
+    low = np.uint8(100 + 0.25 * gray)
     cv2.imwrite(os.path.join(d, "ipimage2.jpeg"), low, jpg)
-    horse = data.horse().astype(np.uint8) * 255                                   # binary silhouette (morphology)
+    horse = data.horse().astype(np.uint8) * 255
     if np.mean(horse == 255) > 0.5:
         horse = 255 - horse
     cv2.imwrite(os.path.join(d, "horse_binary.png"), horse)
-    rng = np.random.default_rng(0)                                                # colour shapes
+    rng = np.random.default_rng(0)
     im = np.full((400, 500, 3), (215, 225, 225), np.uint8)
     cv2.circle(im, (120, 120), 70, (30, 30, 210), -1)
     cv2.rectangle(im, (260, 50), (440, 180), (40, 170, 40), -1)
@@ -56,12 +54,11 @@ def find_images_dir():
     return None
 
 IMG_DIR = find_images_dir()
-if IMG_DIR is None:                      # images folder not uploaded -> regenerate it automatically
+if IMG_DIR is None:
     IMG_DIR = os.path.abspath("images")
     make_images(IMG_DIR)
 print("Using images from:", IMG_DIR)
 
-# every figure shown below is also saved in ./outputs  (handy for the practical file)
 OUT_DIR = os.path.join(os.getcwd(), "outputs")
 os.makedirs(OUT_DIR, exist_ok=True)
 _n_fig = [0]
@@ -71,8 +68,6 @@ def _show(*args, **kwargs):
     plt.gcf().savefig(os.path.join(OUT_DIR, "fig_%02d.png" % _n_fig[0]), dpi=100, bbox_inches="tight")
     _orig_show(*args, **kwargs)
 plt.show = _show
-# =========================================================================
-
 
 import sys
 import cv2
@@ -80,7 +75,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from skimage import data
 EPS = 1e-6
-# ------------------------- noise models -----------------------------------
+
 def gaussian_noise(g, sigma=0.08):
     return np.clip(g + np.random.normal(0, sigma, g.shape), 0, 1)
 
@@ -94,7 +89,6 @@ def pepper_noise(g, p=0.05):
     out[np.random.rand(*g.shape) < p] = 0.0
     return out
 
-# ------------------------- mean filters (g in [0,1]) ----------------------
 def arithmetic_mean(g, k=3):
     """f = (1/mn) * sum g"""
     return cv2.blur(g, (k, k))
@@ -130,7 +124,7 @@ def show(images, titles, cols=3):
 np.random.seed(1)
 imgpath = os.path.join(IMG_DIR, "ipimage.jpg")
 clean = cv2.imread(imgpath, cv2.IMREAD_GRAYSCALE).astype(np.float64) / 255.0
-# -------- Case 1: Gaussian noise -> arithmetic / geometric / harmonic ------
+
 print("Treating Gaussian noise:-")
 g = gaussian_noise(clean)
 outs = [arithmetic_mean(g), geometric_mean(g), harmonic_mean(g)]
@@ -139,7 +133,6 @@ show([clean, g] + outs,
      ["Original", f"Gaussian noise  PSNR={psnr(clean, g):.1f} dB"] +
      [f"{n}  PSNR={psnr(clean, o):.1f} dB" for n, o in zip(names, outs)], cols=5)
 
-# -------- Case 2: Salt noise -> harmonic and contra-harmonic Q<0 -----------
 print("\nTreating Salt noise:-")
 s = salt_noise(clean)
 h_s = harmonic_mean(s)
@@ -149,7 +142,6 @@ show([s, arithmetic_mean(s), h_s, c_neg, c_pos_wrong],
      ["Salt noise", "Arithmetic", "Harmonic", "Contra-harmonic Q=-1.5 (good)",
       "Contra-harmonic Q=+1.5 (wrong sign)"], cols=5)
 
-# -------- Case 3: Pepper noise -> contra-harmonic Q>0 ----------------------
 print("\nTreating Pepper noise:-")
 p = pepper_noise(clean)
 c_pos = contraharmonic_mean(p, Q=1.5)

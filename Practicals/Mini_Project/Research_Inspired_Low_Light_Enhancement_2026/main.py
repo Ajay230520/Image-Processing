@@ -166,6 +166,8 @@ def main() -> None:
             )
 
     fieldnames = list(rows[0].keys())
+    if reference is not None:
+        fieldnames.extend(["psnr_db", "ssim"])
     with (output_dir / "metrics.csv").open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
         writer.writeheader()

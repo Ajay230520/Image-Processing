@@ -29,7 +29,11 @@ def load_image(path: str | None) -> np.ndarray:
         return image
     # Built-in sample keeps the default run offline and reproducible.
     rgb = img_as_ubyte(data.astronaut())
-    return cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
+    bgr = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
+    lab = cv2.cvtColor(bgr, cv2.COLOR_BGR2LAB)
+    l, a, b = cv2.split(lab)
+    dark_l = np.uint8(np.clip((l.astype(np.float32) / 255.0) ** 2.2 * 255, 0, 255))
+    return cv2.cvtColor(cv2.merge((dark_l, a, b)), cv2.COLOR_LAB2BGR)
 
 
 def adaptive_gamma(l_channel: np.ndarray) -> tuple[np.ndarray, float]:

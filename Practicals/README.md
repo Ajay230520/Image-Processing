@@ -14,6 +14,17 @@ Every practical is a self-contained notebook that runs on **Google Colab** or **
 - **Institute:** L. D. College of Engineering, Ahmedabad
 - **Subject:** Image Processing
 
+## 2026 Research-Inspired Mini Project
+
+[Research-Inspired Adaptive Low-Light Image Enhancement](Mini_Project/Research_Inspired_Low_Light_Enhancement_2026) — adaptive gamma, fuzzy-inspired luminance mapping, CLAHE and detail refinement. Includes Python CLI, notebook and 2026 literature notes.
+
+Run:
+```bash
+cd Mini_Project/Research_Inspired_Low_Light_Enhancement_2026
+pip install -r requirements.txt
+python main.py
+``
+
 ## Practicals
 
 | # | Topic | Folder | Run |

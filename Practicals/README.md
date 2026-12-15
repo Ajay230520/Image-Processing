@@ -7,6 +7,13 @@ Every practical is a self-contained notebook that runs on **Google Colab** or **
 [![Python](https://img.shields.io/badge/python-3.9%2B-blue)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](../LICENSE)
 
+## Student details
+
+- **Name:** Ajay Muniya
+- **Programme:** M.Tech Software Engineering
+- **Institute:** L. D. College of Engineering, Ahmedabad
+- **Subject:** Image Processing
+
 ## Practicals
 
 | # | Topic | Folder | Run |

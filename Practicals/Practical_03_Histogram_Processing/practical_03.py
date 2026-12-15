@@ -1,12 +1,10 @@
-# Practical 3 - Aim:
-# Write a program to perform Histogram equalization and histogram processing.
 
-# ===================== SET-UP  (run this cell first) =====================
+
 import os, sys, glob, subprocess
 
 try:
     import pywt
-except ImportError:                      # PyWavelets is only needed for Practical 8
+except ImportError:
     subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "PyWavelets"])
     import pywt
 
@@ -15,27 +13,27 @@ import cv2
 import matplotlib.pyplot as plt
 from skimage import data
 
-try:                                     # keep notebook size small (plain PNG instead of retina PNG)
+try:
     from matplotlib_inline.backend_inline import set_matplotlib_formats
     set_matplotlib_formats("png")
 except Exception:
     pass
-plt.rcParams["figure.dpi"] = 80          # sharp enough on screen, keeps files small
+plt.rcParams["figure.dpi"] = 80
 plt.rcParams["savefig.dpi"] = 80
 
 def make_images(d):
     """Create all sample images used by the practicals (offline, no download needed)."""
     os.makedirs(d, exist_ok=True)
     jpg = [cv2.IMWRITE_JPEG_QUALITY, 95]
-    cv2.imwrite(os.path.join(d, "ipimage.jpg"), data.camera(), jpg)              # general gray image
+    cv2.imwrite(os.path.join(d, "ipimage.jpg"), data.camera(), jpg)
     gray = cv2.cvtColor(data.chelsea(), cv2.COLOR_RGB2GRAY).astype(np.float64)
-    low = np.uint8(100 + 0.25 * gray)                                             # low-contrast image (range ~100-164)
+    low = np.uint8(100 + 0.25 * gray)
     cv2.imwrite(os.path.join(d, "ipimage2.jpeg"), low, jpg)
-    horse = data.horse().astype(np.uint8) * 255                                   # binary silhouette (morphology)
+    horse = data.horse().astype(np.uint8) * 255
     if np.mean(horse == 255) > 0.5:
         horse = 255 - horse
     cv2.imwrite(os.path.join(d, "horse_binary.png"), horse)
-    rng = np.random.default_rng(0)                                                # colour shapes
+    rng = np.random.default_rng(0)
     im = np.full((400, 500, 3), (215, 225, 225), np.uint8)
     cv2.circle(im, (120, 120), 70, (30, 30, 210), -1)
     cv2.rectangle(im, (260, 50), (440, 180), (40, 170, 40), -1)
@@ -56,12 +54,11 @@ def find_images_dir():
     return None
 
 IMG_DIR = find_images_dir()
-if IMG_DIR is None:                      # images folder not uploaded -> regenerate it automatically
+if IMG_DIR is None:
     IMG_DIR = os.path.abspath("images")
     make_images(IMG_DIR)
 print("Using images from:", IMG_DIR)
 
-# every figure shown below is also saved in ./outputs  (handy for the practical file)
 OUT_DIR = os.path.join(os.getcwd(), "outputs")
 os.makedirs(OUT_DIR, exist_ok=True)
 _n_fig = [0]
@@ -71,8 +68,6 @@ def _show(*args, **kwargs):
     plt.gcf().savefig(os.path.join(OUT_DIR, "fig_%02d.png" % _n_fig[0]), dpi=100, bbox_inches="tight")
     _orig_show(*args, **kwargs)
 plt.show = _show
-# =========================================================================
-
 
 import sys
 import cv2
@@ -98,7 +93,7 @@ def specify(img, target_pdf):
     """Histogram specification: make img's histogram look like target_pdf."""
     src_cdf = np.cumsum(histogram(img) / img.size)
     tgt_cdf = np.cumsum(target_pdf / target_pdf.sum())
-    # for each source level, find the target level with the closest CDF value
+
     lut = np.searchsorted(tgt_cdf, src_cdf).clip(0, 255).astype(np.uint8)
     return lut[img]
 
@@ -106,7 +101,7 @@ imgpath = os.path.join(IMG_DIR, "ipimage.jpg")
 imgpath2 = os.path.join(IMG_DIR, "ipimage2.jpeg")
 original = cv2.imread(imgpath, cv2.IMREAD_GRAYSCALE)
 secondone = cv2.imread(imgpath2, cv2.IMREAD_GRAYSCALE)
-# Target histogram for specification: a Gaussian bump centred at 128
+
 levels = np.arange(256)
 target = np.exp(-((levels - 128) ** 2) / (2 * 40 ** 2))
 clahe = cv2.createCLAHE(clipLimit=3.0, tileGridSize=(8, 8))
@@ -118,7 +113,7 @@ results = [
     (specify(secondone, target), "Histogram specification (Gaussian)"),
     (clahe.apply(secondone), "CLAHE (adaptive)"),
 ]
-# Images
+
 plt.figure(figsize=(12, 8))
 for i, (im, t) in enumerate(results, 1):
     plt.subplot(2, 3, i)
@@ -128,7 +123,7 @@ for i, (im, t) in enumerate(results, 1):
 
 plt.tight_layout()
 plt.show()
-# Their histograms and the CDFs
+
 plt.figure(figsize=(12, 6))
 for i, (im, t) in enumerate(results, 1):
     plt.subplot(2, 3, i)

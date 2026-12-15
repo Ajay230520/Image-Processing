@@ -1,0 +1,5 @@
+method,psnr_db,ssim
+low_light_input,13.6235,0.657034
+gamma_correction,36.0819,0.941592
+global_histogram_equalization,20.2154,0.781292
+clahe_enhanced,16.6445,0.722233

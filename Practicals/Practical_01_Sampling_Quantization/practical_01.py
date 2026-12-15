@@ -22,7 +22,8 @@ plt.rcParams["figure.dpi"] = 80
 plt.rcParams["savefig.dpi"] = 80
 
 def find_images_dir():
-    # Works when launched from the repository root, the practical folder, or Colab.
+    # Prefer an existing checkout folder. In Colab, create a writable cache folder;
+    # image_path() will populate it from this repository when an asset is absent.
     here = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
     candidates = [
         os.path.join(here, "..", "images"),
@@ -30,24 +31,51 @@ def find_images_dir():
         os.path.join(os.getcwd(), "Practicals", "images"),
         os.path.join(os.getcwd(), "images"),
         os.path.join(os.getcwd(), "..", "images"),
+        "/content/Practicals/images",
         "/content/IP_Practicals/images",
         "/content/images",
     ]
     for candidate in candidates:
         if os.path.isdir(candidate):
             return os.path.abspath(candidate)
-    raise FileNotFoundError(
-        "Could not find Practicals/images. Place the supplied image files in the repository's Practicals/images folder."
-    )
+    target = "/content/Practicals/images" if os.path.isdir("/content") else os.path.abspath("Practicals/images")
+    os.makedirs(target, exist_ok=True)
+    return target
 
 IMG_DIR = find_images_dir()
+IMAGE_BASE_URL = "https://raw.githubusercontent.com/Ajay230520/Image-Processing/images/meme-image-refresh/Practicals/images/"
+
 def image_path(filename):
-    path = os.path.join(IMG_DIR, filename)
-    if not os.path.isfile(path):
+    # Search known image locations first, then download the exact asset from GitHub.
+    candidates = [
+        os.path.join(IMG_DIR, filename),
+        os.path.join(os.getcwd(), "Practicals", "images", filename),
+        os.path.join(os.getcwd(), "images", filename),
+        os.path.join("/content/Practicals/images", filename),
+        os.path.join("/content/images", filename),
+    ]
+    for path in candidates:
+        if os.path.isfile(path) and os.path.getsize(path) > 0:
+            return path
+
+    import urllib.request
+    os.makedirs(IMG_DIR, exist_ok=True)
+    target = os.path.join(IMG_DIR, filename)
+    url = IMAGE_BASE_URL + filename
+    try:
+        request = urllib.request.Request(url, headers={"User-Agent": "Image-Processing-Practicals/1.0"})
+        with urllib.request.urlopen(request, timeout=25) as response, open(target, "wb") as output:
+            output.write(response.read())
+        if not os.path.isfile(target) or os.path.getsize(target) == 0:
+            raise IOError("Downloaded file is empty.")
+        return target
+    except Exception as exc:
+        if os.path.exists(target):
+            os.remove(target)
         raise FileNotFoundError(
-            f"Required practical image is missing: {path}. Add the supplied image to Practicals/images."
-        )
-    return path
+            f"Image '{filename}' was not found locally and could not be downloaded. "
+            f"Check the filename and internet access. Source: {url}. Details: {exc}"
+        ) from exc
 
 print("Using images from:", IMG_DIR)
 

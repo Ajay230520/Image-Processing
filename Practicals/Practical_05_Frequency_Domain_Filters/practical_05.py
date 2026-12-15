@@ -1,12 +1,10 @@
-# Practical 5 - Aim:
-# Write a program to demonstrate low pass and high pass filters in frequency domain.
 
-# ===================== SET-UP  (run this cell first) =====================
+
 import os, sys, glob, subprocess
 
 try:
     import pywt
-except ImportError:                      # PyWavelets is only needed for Practical 8
+except ImportError:
     subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "PyWavelets"])
     import pywt
 
@@ -15,27 +13,27 @@ import cv2
 import matplotlib.pyplot as plt
 from skimage import data
 
-try:                                     # keep notebook size small (plain PNG instead of retina PNG)
+try:
     from matplotlib_inline.backend_inline import set_matplotlib_formats
     set_matplotlib_formats("png")
 except Exception:
     pass
-plt.rcParams["figure.dpi"] = 80          # sharp enough on screen, keeps files small
+plt.rcParams["figure.dpi"] = 80
 plt.rcParams["savefig.dpi"] = 80
 
 def make_images(d):
     """Create all sample images used by the practicals (offline, no download needed)."""
     os.makedirs(d, exist_ok=True)
     jpg = [cv2.IMWRITE_JPEG_QUALITY, 95]
-    cv2.imwrite(os.path.join(d, "ipimage.jpg"), data.camera(), jpg)              # general gray image
+    cv2.imwrite(os.path.join(d, "ipimage.jpg"), data.camera(), jpg)
     gray = cv2.cvtColor(data.chelsea(), cv2.COLOR_RGB2GRAY).astype(np.float64)
-    low = np.uint8(100 + 0.25 * gray)                                             # low-contrast image (range ~100-164)
+    low = np.uint8(100 + 0.25 * gray)
     cv2.imwrite(os.path.join(d, "ipimage2.jpeg"), low, jpg)
-    horse = data.horse().astype(np.uint8) * 255                                   # binary silhouette (morphology)
+    horse = data.horse().astype(np.uint8) * 255
     if np.mean(horse == 255) > 0.5:
         horse = 255 - horse
     cv2.imwrite(os.path.join(d, "horse_binary.png"), horse)
-    rng = np.random.default_rng(0)                                                # colour shapes
+    rng = np.random.default_rng(0)
     im = np.full((400, 500, 3), (215, 225, 225), np.uint8)
     cv2.circle(im, (120, 120), 70, (30, 30, 210), -1)
     cv2.rectangle(im, (260, 50), (440, 180), (40, 170, 40), -1)
@@ -56,12 +54,11 @@ def find_images_dir():
     return None
 
 IMG_DIR = find_images_dir()
-if IMG_DIR is None:                      # images folder not uploaded -> regenerate it automatically
+if IMG_DIR is None:
     IMG_DIR = os.path.abspath("images")
     make_images(IMG_DIR)
 print("Using images from:", IMG_DIR)
 
-# every figure shown below is also saved in ./outputs  (handy for the practical file)
 OUT_DIR = os.path.join(os.getcwd(), "outputs")
 os.makedirs(OUT_DIR, exist_ok=True)
 _n_fig = [0]
@@ -71,8 +68,6 @@ def _show(*args, **kwargs):
     plt.gcf().savefig(os.path.join(OUT_DIR, "fig_%02d.png" % _n_fig[0]), dpi=100, bbox_inches="tight")
     _orig_show(*args, **kwargs)
 plt.show = _show
-# =========================================================================
-
 
 import sys
 import cv2
@@ -98,7 +93,7 @@ def lowpass(shape, d0, kind="ideal", n=2):
     raise ValueError(kind)
 
 def highpass(shape, d0, kind="ideal", n=2):
-    return 1.0 - lowpass(shape, d0, kind, n)      # H_hp = 1 - H_lp
+    return 1.0 - lowpass(shape, d0, kind, n)
 
 def apply_filter(F_shifted, H):
     G = F_shifted * H
@@ -117,10 +112,10 @@ plt.figure(figsize=(8, 4))
 plt.subplot(1, 2, 1); plt.imshow(img, cmap="gray"); plt.title("Original"); plt.axis("off")
 plt.subplot(1, 2, 2); plt.imshow(spectrum, cmap="gray"); plt.title("log(1+|F|) spectrum"); plt.axis("off")
 plt.tight_layout(); plt.show()
-D0_LOW = 30       # cut-off for low-pass filters
-D0_HIGH = 30      # cut-off for high-pass filters
+D0_LOW = 30
+D0_HIGH = 30
 kinds = ["ideal", "butterworth", "gaussian"]
-# ---- Low-pass ----------------------------------------------------------
+
 print("\nLow-pass filters")
 plt.figure(figsize=(12, 8))
 for i, kind in enumerate(kinds):
@@ -131,19 +126,19 @@ for i, kind in enumerate(kinds):
     plt.title("Result (blurred" + (", ringing" if kind == "ideal" else "") + ")"); plt.axis("off")
 
 plt.tight_layout(); plt.show()
-# ---- High-pass ---------------------------------------------------------
+
 print("\nHigh-pass filters")
 plt.figure(figsize=(12, 8))
 for i, kind in enumerate(kinds):
     H = highpass(img.shape, D0_HIGH, kind)
     out = apply_filter(F, H)
     plt.subplot(2, 3, i + 1); plt.imshow(H, cmap="gray"); plt.title(f"{kind} HPF  (D0={D0_HIGH})"); plt.axis("off")
-    # high-pass output has negative values and zero mean -> shift for display
+
     plt.subplot(2, 3, i + 4); plt.imshow(to_u8(out + 128), cmap="gray", vmin=0, vmax=255)
     plt.title("Result (edges / details)"); plt.axis("off")
 
 plt.tight_layout(); plt.show()
-# ---- High-frequency emphasis (sharpening in the frequency domain) -------
+
 print("\nHigh-frequency emphasis")
 H_hfe = 0.5 + 1.5 * highpass(img.shape, 30, "gaussian")
 sharp = apply_filter(F, H_hfe)

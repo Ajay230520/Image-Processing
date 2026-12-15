@@ -22,31 +22,54 @@ plt.rcParams["figure.dpi"] = 80
 plt.rcParams["savefig.dpi"] = 80
 
 def find_images_dir():
-    # Works when launched from the repository root, the practical folder, or Colab.
+    """Find the shared images folder; ignore empty folders and support Colab."""
     here = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
     candidates = [
-        os.path.join(here, "..", "images"),
-        os.path.join(here, "images"),
+        os.path.join(here, "..", "images"), os.path.join(here, "images"),
         os.path.join(os.getcwd(), "Practicals", "images"),
         os.path.join(os.getcwd(), "images"),
-        os.path.join(os.getcwd(), "..", "images"),
-        "/content/IP_Practicals/images",
-        "/content/images",
+        os.path.join(os.getcwd(), "..", "Practicals", "images"),
+        "/content/Practicals/images", "/content/IP_Practicals/images", "/content/images",
     ]
+    checked = []
     for candidate in candidates:
-        if os.path.isdir(candidate):
-            return os.path.abspath(candidate)
-    raise FileNotFoundError(
-        "Could not find Practicals/images. Place the supplied image files in the repository's Practicals/images folder."
-    )
+        candidate = os.path.abspath(candidate)
+        if candidate not in checked: checked.append(candidate)
+        if os.path.isfile(os.path.join(candidate, "spider.webp")):
+            return candidate
+    image_dir = os.path.abspath(os.path.join(os.getcwd(), "Practicals", "images"))
+    os.makedirs(image_dir, exist_ok=True)
+    bootstrap = os.path.join(image_dir, "spider.webp")
+    if not os.path.isfile(bootstrap):
+        import urllib.request
+        url = "https://raw.githubusercontent.com/Ajay230520/Image-Processing/images/meme-image-refresh/Practicals/images/spider.webp"
+        try: urllib.request.urlretrieve(url, bootstrap)
+        except Exception as exc:
+            raise FileNotFoundError(
+                "Practical images were not found. Clone https://github.com/Ajay230520/Image-Processing "
+                "and run from its root. Checked: " + ", ".join(checked)
+            ) from exc
+    return image_dir
 
 IMG_DIR = find_images_dir()
+
 def image_path(filename):
+    """Return an existing image or download the missing repository asset."""
     path = os.path.join(IMG_DIR, filename)
-    if not os.path.isfile(path):
+    if os.path.isfile(path): return path
+    import urllib.request
+    url = ("https://raw.githubusercontent.com/Ajay230520/Image-Processing/"
+           "images/meme-image-refresh/Practicals/images/" + filename)
+    try:
+        os.makedirs(IMG_DIR, exist_ok=True)
+        urllib.request.urlretrieve(url, path)
+    except Exception as exc:
         raise FileNotFoundError(
-            f"Required practical image is missing: {path}. Add the supplied image to Practicals/images."
-        )
+            f"Required image '{filename}' is missing and could not be downloaded. "
+            f"Expected: {path}. Check the repository image folder and internet connection."
+        ) from exc
+    if not os.path.isfile(path) or os.path.getsize(path) == 0:
+        raise FileNotFoundError(f"Image download produced an empty file: {path}")
     return path
 
 print("Using images from:", IMG_DIR)

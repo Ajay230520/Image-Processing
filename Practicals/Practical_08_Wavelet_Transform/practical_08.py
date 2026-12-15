@@ -1,12 +1,10 @@
-# Practical 8 - Aim:
-# Write a program to perform digital wavelet transform to an image.
 
-# ===================== SET-UP  (run this cell first) =====================
+
 import os, sys, glob, subprocess
 
 try:
     import pywt
-except ImportError:                      # PyWavelets is only needed for Practical 8
+except ImportError:
     subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "PyWavelets"])
     import pywt
 
@@ -15,27 +13,27 @@ import cv2
 import matplotlib.pyplot as plt
 from skimage import data
 
-try:                                     # keep notebook size small (plain PNG instead of retina PNG)
+try:
     from matplotlib_inline.backend_inline import set_matplotlib_formats
     set_matplotlib_formats("png")
 except Exception:
     pass
-plt.rcParams["figure.dpi"] = 80          # sharp enough on screen, keeps files small
+plt.rcParams["figure.dpi"] = 80
 plt.rcParams["savefig.dpi"] = 80
 
 def make_images(d):
     """Create all sample images used by the practicals (offline, no download needed)."""
     os.makedirs(d, exist_ok=True)
     jpg = [cv2.IMWRITE_JPEG_QUALITY, 95]
-    cv2.imwrite(os.path.join(d, "ipimage.jpg"), data.camera(), jpg)              # general gray image
+    cv2.imwrite(os.path.join(d, "ipimage.jpg"), data.camera(), jpg)
     gray = cv2.cvtColor(data.chelsea(), cv2.COLOR_RGB2GRAY).astype(np.float64)
-    low = np.uint8(100 + 0.25 * gray)                                             # low-contrast image (range ~100-164)
+    low = np.uint8(100 + 0.25 * gray)
     cv2.imwrite(os.path.join(d, "ipimage2.jpeg"), low, jpg)
-    horse = data.horse().astype(np.uint8) * 255                                   # binary silhouette (morphology)
+    horse = data.horse().astype(np.uint8) * 255
     if np.mean(horse == 255) > 0.5:
         horse = 255 - horse
     cv2.imwrite(os.path.join(d, "horse_binary.png"), horse)
-    rng = np.random.default_rng(0)                                                # colour shapes
+    rng = np.random.default_rng(0)
     im = np.full((400, 500, 3), (215, 225, 225), np.uint8)
     cv2.circle(im, (120, 120), 70, (30, 30, 210), -1)
     cv2.rectangle(im, (260, 50), (440, 180), (40, 170, 40), -1)
@@ -56,12 +54,11 @@ def find_images_dir():
     return None
 
 IMG_DIR = find_images_dir()
-if IMG_DIR is None:                      # images folder not uploaded -> regenerate it automatically
+if IMG_DIR is None:
     IMG_DIR = os.path.abspath("images")
     make_images(IMG_DIR)
 print("Using images from:", IMG_DIR)
 
-# every figure shown below is also saved in ./outputs  (handy for the practical file)
 OUT_DIR = os.path.join(os.getcwd(), "outputs")
 os.makedirs(OUT_DIR, exist_ok=True)
 _n_fig = [0]
@@ -71,8 +68,6 @@ def _show(*args, **kwargs):
     plt.gcf().savefig(os.path.join(OUT_DIR, "fig_%02d.png" % _n_fig[0]), dpi=100, bbox_inches="tight")
     _orig_show(*args, **kwargs)
 plt.show = _show
-# =========================================================================
-
 
 import sys
 import cv2
@@ -86,8 +81,8 @@ def normalise(a):
 
 imgpath = os.path.join(IMG_DIR, "ipimage.jpg")
 img = cv2.imread(imgpath, cv2.IMREAD_GRAYSCALE).astype(np.float64)
-WAVELET = "haar"          # try 'db2', 'db4', 'sym4', 'bior1.3' ...
-# ---------------- Single-level 2-D DWT ---------------------------------
+WAVELET = "haar"
+
 LL, (LH, HL, HH) = pywt.dwt2(img, WAVELET)
 plt.figure(figsize=(10, 10))
 parts = [(LL, "LL  (approximation)"), (LH, "LH  (horizontal detail)"),
@@ -95,7 +90,7 @@ parts = [(LL, "LL  (approximation)"), (LH, "LH  (horizontal detail)"),
 
 for i, (c, t) in enumerate(parts, 1):
     plt.subplot(2, 2, i)
-    # detail sub-bands are mostly near zero, so display their magnitude
+
     plt.imshow(c if i == 1 else normalise(c), cmap="gray")
     plt.title(f"{t}  {c.shape}")
     plt.axis("off")
@@ -103,14 +98,14 @@ for i, (c, t) in enumerate(parts, 1):
 plt.suptitle(f"Single-level DWT ({WAVELET})")
 plt.tight_layout()
 plt.show()
-# ---------------- Reconstruction ----------------------------------------
+
 recon = pywt.idwt2((LL, (LH, HL, HH)), WAVELET)
 print("\nMax reconstruction error (1 level):", np.abs(img - recon[:img.shape[0], :img.shape[1]]).max())
-# ---------------- Multi-level decomposition (standard pyramid layout) ---
+
 LEVELS = 3
 coeffs = pywt.wavedec2(img, WAVELET, level=LEVELS)
 arr, slices = pywt.coeffs_to_array(coeffs)
-# Show details with log-scaling so that the finer levels are visible
+
 vis = np.log1p(np.abs(arr))
 cA_shape = coeffs[0].shape
 vis[:cA_shape[0], :cA_shape[1]] = np.abs(arr[:cA_shape[0], :cA_shape[1]]) / np.abs(arr).max() * vis.max()
@@ -123,7 +118,6 @@ recon_multi = pywt.waverec2(coeffs, WAVELET)
 print(f"\nMax reconstruction error ({LEVELS} levels):",
       np.abs(img - recon_multi[:img.shape[0], :img.shape[1]]).max())
 
-# ---------------- Simple compression by thresholding --------------------
 def compress(coeffs, keep_fraction):
     arr, slices = pywt.coeffs_to_array(coeffs)
     thr = np.quantile(np.abs(arr), 1 - keep_fraction)

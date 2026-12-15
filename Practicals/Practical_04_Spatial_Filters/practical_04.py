@@ -1,15 +1,10 @@
-# Practical 4 - Aim:
-# Write a program to implementation following filters:
-# a) Smoothing filters.
-# b) Sharpening filters
-# c) Order statistics filters
 
-# ===================== SET-UP  (run this cell first) =====================
+
 import os, sys, glob, subprocess
 
 try:
     import pywt
-except ImportError:                      # PyWavelets is only needed for Practical 8
+except ImportError:
     subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "PyWavelets"])
     import pywt
 
@@ -18,27 +13,27 @@ import cv2
 import matplotlib.pyplot as plt
 from skimage import data
 
-try:                                     # keep notebook size small (plain PNG instead of retina PNG)
+try:
     from matplotlib_inline.backend_inline import set_matplotlib_formats
     set_matplotlib_formats("png")
 except Exception:
     pass
-plt.rcParams["figure.dpi"] = 80          # sharp enough on screen, keeps files small
+plt.rcParams["figure.dpi"] = 80
 plt.rcParams["savefig.dpi"] = 80
 
 def make_images(d):
     """Create all sample images used by the practicals (offline, no download needed)."""
     os.makedirs(d, exist_ok=True)
     jpg = [cv2.IMWRITE_JPEG_QUALITY, 95]
-    cv2.imwrite(os.path.join(d, "ipimage.jpg"), data.camera(), jpg)              # general gray image
+    cv2.imwrite(os.path.join(d, "ipimage.jpg"), data.camera(), jpg)
     gray = cv2.cvtColor(data.chelsea(), cv2.COLOR_RGB2GRAY).astype(np.float64)
-    low = np.uint8(100 + 0.25 * gray)                                             # low-contrast image (range ~100-164)
+    low = np.uint8(100 + 0.25 * gray)
     cv2.imwrite(os.path.join(d, "ipimage2.jpeg"), low, jpg)
-    horse = data.horse().astype(np.uint8) * 255                                   # binary silhouette (morphology)
+    horse = data.horse().astype(np.uint8) * 255
     if np.mean(horse == 255) > 0.5:
         horse = 255 - horse
     cv2.imwrite(os.path.join(d, "horse_binary.png"), horse)
-    rng = np.random.default_rng(0)                                                # colour shapes
+    rng = np.random.default_rng(0)
     im = np.full((400, 500, 3), (215, 225, 225), np.uint8)
     cv2.circle(im, (120, 120), 70, (30, 30, 210), -1)
     cv2.rectangle(im, (260, 50), (440, 180), (40, 170, 40), -1)
@@ -59,12 +54,11 @@ def find_images_dir():
     return None
 
 IMG_DIR = find_images_dir()
-if IMG_DIR is None:                      # images folder not uploaded -> regenerate it automatically
+if IMG_DIR is None:
     IMG_DIR = os.path.abspath("images")
     make_images(IMG_DIR)
 print("Using images from:", IMG_DIR)
 
-# every figure shown below is also saved in ./outputs  (handy for the practical file)
 OUT_DIR = os.path.join(os.getcwd(), "outputs")
 os.makedirs(OUT_DIR, exist_ok=True)
 _n_fig = [0]
@@ -74,8 +68,6 @@ def _show(*args, **kwargs):
     plt.gcf().savefig(os.path.join(OUT_DIR, "fig_%02d.png" % _n_fig[0]), dpi=100, bbox_inches="tight")
     _orig_show(*args, **kwargs)
 plt.show = _show
-# =========================================================================
-
 
 import sys
 import cv2
@@ -103,11 +95,10 @@ def salt_pepper(img, amount=0.05):
     out[r > 1 - amount / 2] = 255
     return out
 
-# ---------------- Order-statistics filters (manual implementation) ---------
 def order_filter(img, k=3, mode="median"):
     pad = k // 2
     p = np.pad(img, pad, mode="reflect")
-    # stack all k*k shifted copies -> shape (k*k, H, W), then reduce along axis 0
+
     stack = np.stack([p[i:i + img.shape[0], j:j + img.shape[1]]
                       for i in range(k) for j in range(k)])
     if mode == "median":
@@ -122,27 +113,27 @@ np.random.seed(0)
 imgpath = os.path.join(IMG_DIR, "ipimage.jpg")
 img = cv2.imread(imgpath, cv2.IMREAD_GRAYSCALE)
 f = img.astype(np.float64)
-# ---------------- a) Smoothing -------------------------------------------
+
 print("a) Smoothening filters")
 box3 = cv2.blur(img, (3, 3))
 box9 = cv2.blur(img, (9, 9))
 gauss = cv2.GaussianBlur(img, (9, 9), sigmaX=2)
-# Weighted average with the classic 3x3 kernel, written explicitly with filter2D
+
 w_kernel = np.array([[1, 2, 1], [2, 4, 2], [1, 2, 1]], np.float32) / 16
 weighted = cv2.filter2D(img, -1, w_kernel)
 show([img, box3, box9, weighted, gauss],
      ["Original", "Box 3x3", "Box 9x9", "Weighted 3x3", "Gaussian 9x9 (sigma=2)"])
 
 print("\n")
-# ---------------- b) Sharpening ------------------------------------------
+
 print("b) Sharpening filters")
 lap_kernel = np.array([[0, 1, 0], [1, -4, 1], [0, 1, 0]], np.float32)
 lap = cv2.filter2D(f, cv2.CV_64F, lap_kernel)
-sharp_lap = to_u8(f - lap)                       # centre coefficient is negative -> subtract
+sharp_lap = to_u8(f - lap)
 blur = cv2.GaussianBlur(f, (9, 9), 2)
 mask = f - blur
-unsharp = to_u8(f + 1.0 * mask)                  # k = 1  -> unsharp masking
-highboost = to_u8(f + 2.5 * mask)                # k > 1  -> high-boost
+unsharp = to_u8(f + 1.0 * mask)
+highboost = to_u8(f + 2.5 * mask)
 sx = cv2.Sobel(f, cv2.CV_64F, 1, 0, ksize=3)
 sy = cv2.Sobel(f, cv2.CV_64F, 0, 1, ksize=3)
 grad = to_u8(np.hypot(sx, sy))
@@ -151,7 +142,7 @@ show([img, to_u8(lap + 128), sharp_lap, unsharp, highboost, grad],
       "Unsharp mask (k=1)", "High-boost (k=2.5)", "Sobel gradient magnitude"])
 
 print("\n")
-# ---------------- c) Order-statistics filters ----------------------------
+
 print("c) Order-statistics filters")
 noisy = salt_pepper(img, 0.08)
 show([noisy,

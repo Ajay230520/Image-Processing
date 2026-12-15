@@ -7,8 +7,9 @@ Practical work for the **Image Processing** subject - M.E. / B.Tech, L. D. Colle
 | Folder | Description |
 |--------|-------------|
 | [`Practicals/`](Practicals) | 11 practicals (notebooks + scripts + sample images + saved outputs), runnable on Google Colab or Jupyter |
+| [`Practicals/Mini_Project/`](Practicals/Mini_Project) | Self-contained mini-projects with runnable Python code, notebooks and experiment outputs |
 
-See [`Practicals/README.md`](Practicals/README.md) for the full list of practicals, "Open in Colab" buttons and run instructions.
+See [`Practicals/README.md`](Practicals/README.md) for practicals, mini-projects and run instructions.
 
 ## Quick start
 

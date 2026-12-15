@@ -14,6 +14,10 @@ Every practical is a self-contained notebook that runs on **Google Colab** or **
 - **Institute:** L. D. College of Engineering, Ahmedabad
 - **Subject:** Image Processing
 
+## Objectives and theory
+
+See [OBJECTIVES_AND_THEORY.md](OBJECTIVES_AND_THEORY.md) for the objectives and theory for all 11 practicals.
+
 ## Practicals
 
 | # | Topic | Folder | Run |

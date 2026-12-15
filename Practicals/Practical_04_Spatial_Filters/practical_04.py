@@ -102,7 +102,7 @@ def order_filter(img, k=3, mode="median"):
     raise ValueError(mode)
 
 np.random.seed(0)
-imgpath = image_path("dog.webp")
+imgpath = image_path("loading_cat.webp")
 img = cv2.imread(imgpath, cv2.IMREAD_GRAYSCALE)
 f = img.astype(np.float64)
 

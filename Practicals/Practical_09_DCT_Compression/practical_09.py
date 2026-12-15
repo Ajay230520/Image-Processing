@@ -1,12 +1,10 @@
-# Practical 9 - Aim:
-# Write a program to implement image compression using DCT Transform.
 
-# ===================== SET-UP  (run this cell first) =====================
+
 import os, sys, glob, subprocess
 
 try:
     import pywt
-except ImportError:                      # PyWavelets is only needed for Practical 8
+except ImportError:
     subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "PyWavelets"])
     import pywt
 
@@ -15,27 +13,27 @@ import cv2
 import matplotlib.pyplot as plt
 from skimage import data
 
-try:                                     # keep notebook size small (plain PNG instead of retina PNG)
+try:
     from matplotlib_inline.backend_inline import set_matplotlib_formats
     set_matplotlib_formats("png")
 except Exception:
     pass
-plt.rcParams["figure.dpi"] = 80          # sharp enough on screen, keeps files small
+plt.rcParams["figure.dpi"] = 80
 plt.rcParams["savefig.dpi"] = 80
 
 def make_images(d):
     """Create all sample images used by the practicals (offline, no download needed)."""
     os.makedirs(d, exist_ok=True)
     jpg = [cv2.IMWRITE_JPEG_QUALITY, 95]
-    cv2.imwrite(os.path.join(d, "ipimage.jpg"), data.camera(), jpg)              # general gray image
+    cv2.imwrite(os.path.join(d, "ipimage.jpg"), data.camera(), jpg)
     gray = cv2.cvtColor(data.chelsea(), cv2.COLOR_RGB2GRAY).astype(np.float64)
-    low = np.uint8(100 + 0.25 * gray)                                             # low-contrast image (range ~100-164)
+    low = np.uint8(100 + 0.25 * gray)
     cv2.imwrite(os.path.join(d, "ipimage2.jpeg"), low, jpg)
-    horse = data.horse().astype(np.uint8) * 255                                   # binary silhouette (morphology)
+    horse = data.horse().astype(np.uint8) * 255
     if np.mean(horse == 255) > 0.5:
         horse = 255 - horse
     cv2.imwrite(os.path.join(d, "horse_binary.png"), horse)
-    rng = np.random.default_rng(0)                                                # colour shapes
+    rng = np.random.default_rng(0)
     im = np.full((400, 500, 3), (215, 225, 225), np.uint8)
     cv2.circle(im, (120, 120), 70, (30, 30, 210), -1)
     cv2.rectangle(im, (260, 50), (440, 180), (40, 170, 40), -1)
@@ -56,12 +54,11 @@ def find_images_dir():
     return None
 
 IMG_DIR = find_images_dir()
-if IMG_DIR is None:                      # images folder not uploaded -> regenerate it automatically
+if IMG_DIR is None:
     IMG_DIR = os.path.abspath("images")
     make_images(IMG_DIR)
 print("Using images from:", IMG_DIR)
 
-# every figure shown below is also saved in ./outputs  (handy for the practical file)
 OUT_DIR = os.path.join(os.getcwd(), "outputs")
 os.makedirs(OUT_DIR, exist_ok=True)
 _n_fig = [0]
@@ -71,15 +68,13 @@ def _show(*args, **kwargs):
     plt.gcf().savefig(os.path.join(OUT_DIR, "fig_%02d.png" % _n_fig[0]), dpi=100, bbox_inches="tight")
     _orig_show(*args, **kwargs)
 plt.show = _show
-# =========================================================================
-
 
 import sys
 import cv2
 import numpy as np
 import matplotlib.pyplot as plt
 from skimage import data
-# Standard JPEG luminance quantization table
+
 Q_BASE = np.array([
     [16, 11, 10, 16, 24, 40, 51, 61],
     [12, 12, 14, 19, 26, 58, 60, 55],
@@ -103,20 +98,20 @@ def psnr(a, b):
 
 def dct_compress(img, quality):
     h, w = img.shape
-    H, W = h - h % 8, w - w % 8                       # crop to multiple of 8
-    shifted = img[:H, :W].astype(np.float32) - 128    # level shift
+    H, W = h - h % 8, w - w % 8
+    shifted = img[:H, :W].astype(np.float32) - 128
     Q = quant_matrix(quality)
     rec = np.zeros_like(shifted)
     nonzero = 0
     for i in range(0, H, 8):
         for j in range(0, W, 8):
             block = shifted[i:i + 8, j:j + 8]
-            coeff = cv2.dct(block)                    # forward 8x8 DCT
-            q = np.round(coeff / Q)                   # quantization (lossy step)
+            coeff = cv2.dct(block)
+            q = np.round(coeff / Q)
             nonzero += np.count_nonzero(q)
-            rec[i:i + 8, j:j + 8] = cv2.idct(q * Q)   # dequantize + inverse DCT
+            rec[i:i + 8, j:j + 8] = cv2.idct(q * Q)
     rec = np.clip(rec + 128, 0, 255).astype(np.uint8)
-    ratio = (H * W) / max(nonzero, 1)                 # crude compression ratio
+    ratio = (H * W) / max(nonzero, 1)
     return rec, ratio
 
 imgpath = os.path.join(IMG_DIR, "ipimage.jpg")
@@ -139,8 +134,7 @@ for i, q in enumerate(qualities, 2):
 
 plt.tight_layout()
 plt.show()
-# ---- Look at one block: pixels -> DCT -> quantized DCT ------------------
-# pick the 8x8 block with the highest variance so the example is interesting
+
 best, (bi, bj) = -1, (0, 0)
 for i in range(0, img.shape[0], 8):
     for j in range(0, img.shape[1], 8):
@@ -155,7 +149,7 @@ np.set_printoptions(precision=1, suppress=True, linewidth=150)
 print("\n8x8 pixel block (level shifted):\n", blk)
 print("\nDCT coefficients (DC at top-left):\n", coef)
 print("\nQuantized coefficients (quality 50):\n", np.round(coef / qm))
-# ---- Simpler alternative: keep only the K largest-magnitude coefficients -
+
 def keep_top_k(img, k):
     shifted = img.astype(np.float32) - 128
     H, W = shifted.shape

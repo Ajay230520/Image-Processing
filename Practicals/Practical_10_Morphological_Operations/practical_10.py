@@ -21,42 +21,34 @@ except Exception:
 plt.rcParams["figure.dpi"] = 80
 plt.rcParams["savefig.dpi"] = 80
 
-def make_images(d):
-    """Create all sample images used by the practicals (offline, no download needed)."""
-    os.makedirs(d, exist_ok=True)
-    jpg = [cv2.IMWRITE_JPEG_QUALITY, 95]
-    cv2.imwrite(os.path.join(d, "ipimage.jpg"), data.camera(), jpg)
-    gray = cv2.cvtColor(data.chelsea(), cv2.COLOR_RGB2GRAY).astype(np.float64)
-    low = np.uint8(100 + 0.25 * gray)
-    cv2.imwrite(os.path.join(d, "ipimage2.jpeg"), low, jpg)
-    horse = data.horse().astype(np.uint8) * 255
-    if np.mean(horse == 255) > 0.5:
-        horse = 255 - horse
-    cv2.imwrite(os.path.join(d, "horse_binary.png"), horse)
-    rng = np.random.default_rng(0)
-    im = np.full((400, 500, 3), (215, 225, 225), np.uint8)
-    cv2.circle(im, (120, 120), 70, (30, 30, 210), -1)
-    cv2.rectangle(im, (260, 50), (440, 180), (40, 170, 40), -1)
-    cv2.circle(im, (130, 300), 60, (200, 60, 30), -1)
-    cv2.ellipse(im, (350, 300), (80, 45), 20, 0, 360, (30, 200, 230), -1)
-    im = np.clip(im + rng.normal(0, 8, im.shape), 0, 255).astype(np.uint8)
-    cv2.imwrite(os.path.join(d, "colour_shapes.png"), im)
-
 def find_images_dir():
-    here = os.getcwd()
-    cands = [os.path.join(here, "images"), os.path.join(here, "..", "images"),
-             "/content/IP_Practicals/images", "/content/images",
-             "/content/drive/MyDrive/IP_Practicals/images"]
-    cands += glob.glob("/content/**/images", recursive=True)
-    for c in cands:
-        if os.path.isfile(os.path.join(c, "ipimage.jpg")) and os.path.isfile(os.path.join(c, "colour_shapes.png")):
-            return os.path.abspath(c)
-    return None
+    # Works when launched from the repository root, the practical folder, or Colab.
+    here = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
+    candidates = [
+        os.path.join(here, "..", "images"),
+        os.path.join(here, "images"),
+        os.path.join(os.getcwd(), "Practicals", "images"),
+        os.path.join(os.getcwd(), "images"),
+        os.path.join(os.getcwd(), "..", "images"),
+        "/content/IP_Practicals/images",
+        "/content/images",
+    ]
+    for candidate in candidates:
+        if os.path.isdir(candidate):
+            return os.path.abspath(candidate)
+    raise FileNotFoundError(
+        "Could not find Practicals/images. Place the supplied image files in the repository's Practicals/images folder."
+    )
 
 IMG_DIR = find_images_dir()
-if IMG_DIR is None:
-    IMG_DIR = os.path.abspath("images")
-    make_images(IMG_DIR)
+def image_path(filename):
+    path = os.path.join(IMG_DIR, filename)
+    if not os.path.isfile(path):
+        raise FileNotFoundError(
+            f"Required practical image is missing: {path}. Add the supplied image to Practicals/images."
+        )
+    return path
+
 print("Using images from:", IMG_DIR)
 
 OUT_DIR = os.path.join(os.getcwd(), "outputs")
@@ -74,7 +66,7 @@ import cv2
 import numpy as np
 import matplotlib.pyplot as plt
 from skimage import data
-imgpath = os.path.join(IMG_DIR, "horse_binary.png")
+imgpath = image_path("math_cat.webp")
 def load_binary():
     """Return a uint8 image with values {0, 255}, objects = 255."""
     if os.path.isfile(imgpath):
